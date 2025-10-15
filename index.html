@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movie Ticket Booking</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(270deg, #ff416c, #ff4b2b, #1d976c, #93f9b9, #00c9ff, #92fe9d);
+    background-size: 1000% 1000%;
+    animation: gradientShift 15s ease infinite;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+  }
+
+  @keyframes gradientShift {
+    0% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+    100% {background-position: 0% 50%;}
+  }
+
+  .container {
+    background: rgba(0, 0, 0, 0.75);
+    padding: 30px;
+    border-radius: 20px;
+    width: 360px;
+    text-align: center;
+    box-shadow: 0 0 15px #000;
+  }
+
+  h2 {
+    margin-bottom: 15px;
+  }
+
+  input, select, button {
+    margin: 10px 0;
+    padding: 10px;
+    width: 90%;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+  }
+
+  button {
+    background: #00c9ff;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    background: #ff416c;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  .details {
+    text-align: left;
+    line-height: 1.8;
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="formPage">
+  <h2>🎟 Movie Ticket Booking</h2>
+
+  <select id="theatre">
+    <option value="">Select Theatre</option>
+    <option>V EPIQ</option>
+    <option>M1 Cinemas</option>
+    <option>CV Theatre</option>
+  </select>
+
+  <select id="movie">
+    <option value="">Select Movie</option>
+    <option>Coolie</option>
+    <option>Hit-3</option>
+    <option>War-2</option>
+  </select>
+
+  <input type="number" id="persons" placeholder="Number of Persons" min="1">
+  <select id="price">
+    <option value="">Select Price Option</option>
+    <option value="120">₹120 (Regular)</option>
+    <option value="200">₹200 (Premium)</option>
+    <option value="300">₹300 (VIP)</option>
+  </select>
+  <input type="text" id="name" placeholder="Your Name">
+  <input type="email" id="email" placeholder="Your Email">
+  <input type="text" id="card" placeholder="Last 4 digits of card" maxlength="4">
+
+  <button onclick="bookTicket()">Book Now</button>
+</div>
+
+<div class="container hidden" id="detailsPage">
+  <h2>✅ Booking Confirmed!</h2>
+  <div class="details" id="bookingDetails"></div>
+  <button onclick="goBack()">← Back to Booking</button>
+</div>
+
+<script>
+let paymentAttempts = 0;
+const blockedCards = ["1111", "2222", "3333"]; // Sample blocked card numbers
+
+// Generate all seat numbers row-wise A1-J10
+function generateSeats() {
+  const rows = "ABCDEFGHIJ";
+  const seats = [];
+  for (let r of rows) {
+    for (let i = 1; i <= 10; i++) {
+      seats.push(r + i);
+    }
+  }
+  return seats;
+}
+
+// Pick sequential seats
+function pickSequentialSeats(totalSeats, count) {
+  const startIndex = Math.floor(Math.random() * (totalSeats.length - count + 1));
+  return totalSeats.slice(startIndex, startIndex + count);
+}
+
+function bookTicket() {
+  const theatre = document.getElementById("theatre").value;
+  const movie = document.getElementById("movie").value;
+  const persons = parseInt(document.getElementById("persons").value);
+  const price = parseInt(document.getElementById("price").value);
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const card = document.getElementById("card").value.trim();
+
+  if (!theatre || !movie || !persons || !price || !name || !email || !card) {
+    alert("⚠ Please fill all fields!");
+    return;
+  }
+
+  if (persons > 10) {
+    alert("⚠ Booking limit exceeded! Maximum 10 persons allowed.");
+    return;
+  }
+
+  if (blockedCards.includes(card)) {
+    alert("🚨 Payment failed! Your card is blocked.");
+    paymentAttempts++;
+    return;
+  }
+
+  const paymentSuccess = Math.random() > 0.2;
+  if (!paymentSuccess) {
+    paymentAttempts++;
+    alert(💳 Payment failed! Attempt #${paymentAttempts});
+    if (paymentAttempts >= 3) {
+      alert("⚠ Multiple payment failures detected. Please check your card details.");
+    }
+    return;
+  }
+
+  const bookingId = "BKG" + Math.floor(Math.random() * 1000000);
+  const total = persons * price;
+
+  const allSeats = generateSeats();
+  const assignedSeats = pickSequentialSeats(allSeats, persons);
+
+  const detailsHTML = `
+    <strong>Booking ID:</strong> ${bookingId}<br>
+    <strong>Theatre:</strong> ${theatre}<br>
+    <strong>Movie:</strong> ${movie}<br>
+    <strong>Seats:</strong> ${assignedSeats.join(" ")}<br>
+    <strong>Total Amount:</strong> ₹${total}<br>
+    <strong>Name:</strong> ${name}<br>
+    <strong>Email:</strong> ${email}<br>
+    <strong>Payment Status:</strong> Success ✅
+  `;
+
+  document.getElementById("bookingDetails").innerHTML = detailsHTML;
+  document.getElementById("formPage").classList.add("hidden");
+  document.getElementById("detailsPage").classList.remove("hidden");
+}
+
+function goBack() {
+  document.getElementById("detailsPage").classList.add("hidden");
+  document.getElementById("formPage").classList.remove("hidden");
+
+  document.getElementById("theatre").value = "";
+  document.getElementById("movie").value = "";
+  document.getElementById("persons").value = "";
+  document.getElementById("price").value = "";
+  document.getElementById("name").value = "";
+  document.getElementById("email").value = "";
+  document.getElementById("card").value = "";
+}
+</script>
+</body>
+</html>
